@@ -1,0 +1,19 @@
+# Python and Jupyter artifacts
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Provided data: keep local unless redistribution is authorized
+/data/*.xlsx
+/data/*.xls
+/data/*.csv
