@@ -120,13 +120,73 @@ spotify-listener-engagement-analytics/
 ├── images/                            # extracted analytical charts
 ├── notebooks/
 │   └── listener_engagement_analytics.ipynb
+├── scripts/
+│   ├── make_demo_data.py              # Deterministic invented workbook
+│   └── evaluate_classification.py      # Training-only tuning and separate holdout
 ├── .gitignore
 ├── LICENSE
 ├── README.md
 └── requirements.txt
 ```
 
-## Run locally
+## Public synthetic demo
+
+The original workbook is not required for a software demonstration. After
+installing the dependencies in the next section, run from the repository root:
+
+```bash
+python scripts/make_demo_data.py --seed 42
+python scripts/evaluate_classification.py --demo --seed 42
+```
+
+The generator writes `data/spotify_listener_dataset_demo.xlsx` with the same
+worksheet names and column schemas, containing 1,200 **invented** user rows,
+120 daily rows and a 22-row data dictionary. It does not read the assignment data.
+A fixed seed reproduces data values; Excel metadata may differ between files.
+It requires an `_demo.xlsx` filename and refuses to overwrite any existing workbook.
+If the default demo already exists, run only the evaluation command.
+
+Synthetic reports are written to `outputs/synthetic_demo/classification_holdout/`:
+
+- `evaluation.json`: data type, workbook fingerprint, split, model selection, metrics and limitations.
+- `training_cv_selection.csv`: best training-CV score and settings for each candidate.
+- `holdout_metrics.csv`: the selected model and the majority-class baseline on the held-out users.
+
+**Demo scores only demonstrate software behaviour. They are not the original
+project's scores or evidence about Spotify.** Original notebook outputs, images
+and the results tables above remain unchanged. Generated reports are excluded
+from Git; a repeated run refreshes files in its selected output directory.
+
+## Separate training and holdout evaluation
+
+`scripts/evaluate_classification.py` adds a new evaluation route without changing
+the notebook's historical exploratory CV results:
+
+1. Keep only initially Free users and require one row per user.
+2. Reserve a stratified 20% user holdout before fitting preprocessing or tuning.
+3. Fit imputation, encoding and scaling inside a `Pipeline` for each training fold.
+4. Tune logistic regression, k-NN and decision tree with five-fold `GridSearchCV`
+   on the training set. Select the model by **training CV ROC-AUC only**.
+5. Evaluate that selected model and a baseline on the holdout. The default
+   classification threshold is not adjusted using holdout outcomes.
+
+With an **authorized original workbook**, run:
+
+```bash
+python scripts/evaluate_classification.py --data data/spotify_listener_dataset.xlsx --seed 42
+```
+
+These reports go separately to `outputs/authorized_data/classification_holdout/`.
+No original-data holdout results are supplied or claimed by this addition.
+
+This separates model selection from evaluation **within the new run**. The
+features were inherited from earlier exploration of the assignment dataset, so
+this is not evaluation on a new, never-inspected dataset. It also does not resolve
+study-window features potentially measured after conversion, establish calibrated
+probabilities, or validate future deployment. Keep the retrospective framing and
+obtain genuinely pre-conversion features / future data for prospective validation.
+
+## Run the original notebook locally
 
 The notebook was executed successfully in a Python 3.13 environment using the pinned dependencies. The original notebook was authored in Python 3.11; Python 3.13 is recommended for reproducing the packaged results.
 
